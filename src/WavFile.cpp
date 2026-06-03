@@ -10,6 +10,16 @@
 #include <fstream>
 #include <iostream>
 
+void WavFile::parseHeader(const std::string &filePath)
+{
+    std::ifstream file(filePath, std::ios::binary);
+
+    if (!file.is_open())
+        throw ParsingError("Cannot open input file " + filePath);
+    file.read(reinterpret_cast<char*>(&header), sizeof(header));
+    file.close();
+}
+
 void WavFile::writeToFile(const std::string &outputPath) const
 {
     std::ofstream file(outputPath, std::ios::binary);
