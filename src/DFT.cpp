@@ -21,7 +21,7 @@ std::vector<std::complex<double>> DFT::compute(const std::vector<int16_t> &sampl
         for (int n = 0; n < N; n++) {
             angle = -2.0 * M_PI * k * n / N;
             tmp = {std::cos(angle), std::sin(angle)};
-            spectres[k] += static_cast<double>(samples[n]) * tmp;
+            spectres[k] += (double)samples[n] * tmp;
         }
     }
     return spectres;
