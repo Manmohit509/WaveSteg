@@ -39,9 +39,8 @@ int Mode::analyze(int ac, char **av)
 
     int N = spectrum.size();
     uint32_t sampleRate = wav.getHeader().SamplesPerSec;
-    std::vector<std::pair<double, double>> freqs;
-    freqs.reserve(N / 2);
-    for (int k = 1; k < N / 2; k++) {
+    std::vector<std::pair<double, double>> freqs(N);
+    for (int k = 1; k < N; k++) {
         double freq = static_cast<double>(k) * sampleRate / N;
         double mag = std::abs(spectrum[k]);
         freqs.push_back({freq, mag});
@@ -52,7 +51,7 @@ int Mode::analyze(int ac, char **av)
     });
 
     std::cout << "Top " << n << " frequencies:" << std::endl;
-    for (int i = 0; i < n && i < static_cast<int>(freqs.size()); i++)
+    for (std::size_t i = 0; i < (std::size_t)n && i < freqs.size(); i++)
         std::cout << std::fixed << std::setprecision(1) << freqs[i].first << " Hz" << std::endl;
     return 0;
 }
