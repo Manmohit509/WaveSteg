@@ -13,11 +13,65 @@
 #include <iomanip>
 #include <algorithm>
 #include <cmath>
+#include <cctype>
+#include <complex>
 
 Mode::Mode() : MODES({
     {"--analyze", Mode::analyze},
     {"-a",        Mode::analyze},
+    {"--cypher",  Mode::cypher},
+    {"-c",        Mode::cypher},
 }) {}
+
+// on encode ici le segment 0 et ensuite on prend un delta de la diff du seg  et on l ajoute a tout les segment afin de pas avoir de coupure de bip
+std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
+    const std::vector<int> &bits)
+{
+    DFT dft;
+    int K = (int)samples.size() / N_SEG;
+
+    if (K == 0)
+        throw ParsingError("Audio file too small to hide a message");
+    if ((int)bits.size() > N_SEG / 2 - 1)
+        throw ParsingError("Message too long for this audio file");
+
+    std::vector<std::vector<double>> mag(K, std::vector<double>(N_SEG));
+    std::vector<std::vector<double>> phase(K, std::vector<double>(N_SEG));
+    // on recupere nos magnitude et phase en different segment de taille N_SEG
+    for (int k = 0; k < K; ++k) {
+        std::vector<int16_t> seg(samples.begin() + k * N_SEG,
+            samples.begin() + (k + 1) * N_SEG);
+        std::vector<std::complex<double>> spec = dft.compute(seg);
+        for (int w = 0; w < N_SEG; ++w) {
+            mag[k][w] = std::abs(spec[w]);
+            phase[k][w] = std::arg(spec[w]);
+        }
+    }
+    // on a la magnitude et la phase des segment.
+    // on ne modifie que le 1 ere phase
+    std::vector<double> newPhase0 = phase[0];
+    for (std::size_t i = 0; i < bits.size(); ++i) {
+        int w = i + 1;
+        newPhase0[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
+        newPhase0[N_SEG - w] = -newPhase0[w];
+    }
+    // on trouve ici le delta
+    std::vector<double> delta(N_SEG, 0.0);
+    for (int w = 0; w < N_SEG; ++w)
+        delta[w] = newPhase0[w] - phase[0][w];
+
+    // on aplique ce delta sut tout les  les bloque et on refait idf pour avoir la sample
+    std::vector<int16_t> out(samples);
+    for (int k = 0; k < K; ++k) {
+        std::vector<std::complex<double>> spec(N_SEG);
+        for (int w = 0; w < N_SEG; ++w)
+            spec[w] = std::polar(mag[k][w], phase[k][w] + delta[w]);
+        std::vector<int16_t> seg = dft.inverse(spec);
+        for (int w = 0; w < N_SEG; ++w)
+            out[k * N_SEG + w] = seg[w];
+    }
+    return out;
+}
 
 int Mode::analyze(int ac, char **av)
 {
@@ -39,7 +93,7 @@ int Mode::analyze(int ac, char **av)
 
     int N = spectres.size();
     uint32_t sampleRate = wav.getHeader().SamplesPerSec;
-    std::vector<std::pair<double, double>> freqs(N / 2);
+    std::vector<std::pair<double, double>> freqs;
     for (int k = 1; k < N / 2; k++) {
         double freq = (double)k * sampleRate / N;
         double mag = std::abs(spectres[k]);
@@ -53,5 +107,18 @@ int Mode::analyze(int ac, char **av)
     std::cout << "Top " << n << " frequencies:" << std::endl;
     for (std::size_t i = 0; i < (std::size_t)n && i < freqs.size(); i++)
         std::cout << std::fixed << std::setprecision(1) << freqs[i].first << " Hz" << std::endl;
+    return 0;
+}
+
+int Mode::cypher(int ac, char **av)
+{
+    if (ac != 5)
+        throw ParsingError("Usage: --cypher IN_FILE OUT_FILE MESSAGE");
+
+    WavFile wav;
+    wav.parseHeader(av[2]);
+
+    wav.setSamples(encodePhase(wav.getSamples(), messageToBits(av[4])));
+    wav.writeToFile(av[3]);
     return 0;
 }
