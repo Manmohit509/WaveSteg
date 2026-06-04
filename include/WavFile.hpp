@@ -38,6 +38,7 @@ public:
 
     const WavFileHeader &getHeader() const { return header; }
     const std::vector<int16_t> &getSamples() const { return samples; }
+    void setSamples(const std::vector<int16_t> &newSamples) { samples = newSamples; }
 
 private:
     WavFileHeader header;
