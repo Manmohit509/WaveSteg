@@ -7,7 +7,7 @@
 
 cmake_minimum_required(VERSION 3.14...3.27)
 
-project(stoneanalysis VERSION 0.1.0 LANGUAGES CXX)
+project(stone_analysis VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,20 +21,20 @@ set(SOURCES
     ${SRC_DIR}/WavFile.cpp
 )
 
-add_executable(stoneanalysis
+add_executable(stone_analysis
     ${SRC_DIR}/main.cpp
     ${SOURCES}
 )
 
-set_target_properties(stoneanalysis PROPERTIES
+set_target_properties(stone_analysis PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_include_directories(stoneanalysis PUBLIC
+target_include_directories(stone_analysis PUBLIC
     ${INCLUDE_DIR}
 )
 
-target_compile_options(stoneanalysis PRIVATE
+target_compile_options(stone_analysis PRIVATE
     -Wall -Wextra
 )
 
