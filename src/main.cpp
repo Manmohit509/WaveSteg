@@ -11,15 +11,15 @@
 
 static const std::string USAGE =
     "USAGE\n"
-    "    ./stone_analysis [--analyze | -a] IN_FILE N\n"
-    "                    [--cypher  | -c] IN_FILE OUT_FILE MESSAGE\n"
-    "                    [--decypher| -d] IN_FILE\n"
+    "   ./stone_analysis [--analyze | -a] IN_FILE N\n"
+    "               [--cypher  | -c] IN_FILE OUT_FILE MESSAGE\n"
+    "               [--decypher| -d] IN_FILE\n"
     "\n"
     "DESCRIPTION\n"
-    "    IN_FILE    An audio file to be analyzed\n"
-    "    OUT_FILE   Output audio file of the cypher mode\n"
-    "    MESSAGE    The message to hide in the audio file\n"
-    "    N          Number of top frequencies to display\n";
+    "   IN_FILE     An audio file to be analyzed\n"
+    "   OUT_FILE    Output audio file of the cypher mode\n"
+    "   MESSAGE     The message to hide in the audio file\n"
+    "   N           Number of top frequencies to display\n";
 
 int main(int ac, char **av)
 {
