@@ -19,6 +19,7 @@ set(TESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 set(SOURCES
     ${SRC_DIR}/WavFile.cpp
+    ${SRC_DIR}/DFT.cpp
     ${SRC_DIR}/Mode.cpp
 )
 
