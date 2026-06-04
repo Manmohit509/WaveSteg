@@ -35,6 +35,10 @@ public:
 
     void parseHeader(const std::string &filePath);
     void writeToFile(const std::string &outputPath) const;
+
+    const WavFileHeader &getHeader() const { return header; }
+    const std::vector<int16_t> &getSamples() const { return samples; }
+
 private:
     WavFileHeader header;
     std::vector<int16_t> samples;
