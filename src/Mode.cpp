@@ -35,14 +35,14 @@ int Mode::analyze(int ac, char **av)
     WavFile wav;
     wav.parseHeader(av[2]);
     DFT dft;
-    auto spectrum = dft.compute(wav.getSamples());
+    std::vector<std::complex<double>> spectres = dft.compute(wav.getSamples());
 
-    int N = spectrum.size();
+    int N = spectres.size();
     uint32_t sampleRate = wav.getHeader().SamplesPerSec;
-    std::vector<std::pair<double, double>> freqs(N);
-    for (int k = 1; k < N; k++) {
-        double freq = static_cast<double>(k) * sampleRate / N;
-        double mag = std::abs(spectrum[k]);
+    std::vector<std::pair<double, double>> freqs(N / 2);
+    for (int k = 1; k < N / 2; k++) {
+        double freq = (double)k * sampleRate / N;
+        double mag = std::abs(spectres[k]);
         freqs.push_back({freq, mag});
     }
 
