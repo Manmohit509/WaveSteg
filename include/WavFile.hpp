@@ -37,7 +37,7 @@ public:
     void writeToFile(const std::string &outputPath) const;
 private:
     WavFileHeader header;
-    std::vector<uint8_t> samples;
+    std::vector<int16_t> samples;
 };
 
 #endif /* WAVFILE_HPP */
