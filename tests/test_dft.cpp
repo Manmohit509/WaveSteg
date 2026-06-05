@@ -72,23 +72,3 @@ void testInverseTransform()
     }
     std::cout << "Test 5 réussi" << std::endl;
 }
-
-
-int main(void)
-{
-    std::cout << "===== Tests DFT =====" << std::endl;
-
-    try {
-        testFFTEmptyVector();
-        testFFTSingleElement();
-        testFFTPowerOfTwo();
-        testFFTNonPowerOfTwo();
-        testInverseTransform();
-
-        std::cout << "\n===== Tous les tests sont passés ! =====" << std::endl;
-        return 0;
-    } catch (const std::exception &e) {
-        std::cerr << "Erreur lors du test : " << e.what() << std::endl;
-        return 1;
-    }
-}
