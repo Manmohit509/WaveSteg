@@ -32,10 +32,8 @@ void DFT::fft(std::vector<std::complex<double>> &a, bool invert)
         even[i] = a[2 * i];
         odd[i] = a[2 * i + 1];
     }
-
     fft(even, invert);
     fft(odd, invert);
-
     double sign = invert ? 1.0 : -1.0;
     for (int k = 0; k < N / 2; ++k) {
         double angle = sign * 2.0 * M_PI * k / N;
@@ -53,7 +51,6 @@ std::vector<std::complex<double>> DFT::compute(const std::vector<int16_t> &sampl
 
     for (std::size_t i = 0; i < samples.size(); ++i)
         a[i] = (double)samples[i];
-
     fft(a, false);
     return a;
 }
