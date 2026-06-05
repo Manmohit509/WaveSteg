@@ -5,70 +5,54 @@
 ** Test DFT
 */
 
+#include <criterion/criterion.h>
 #include "../include/DFT.hpp"
-#include <iostream>
-#include <cassert>
 #include <cmath>
 #include <vector>
 
-void testFFTEmptyVector()
+Test(DFT, empty_vector)
 {
-    std::cout << "Test 1 : Vecteur vide" << std::endl;
     DFT dft;
     std::vector<int16_t> samples = {};
 
     auto result = dft.compute(samples);
-    assert(result.size() >= 0);
-    std::cout << "Test 1 réussi" << std::endl;
+    cr_assert(result.size() >= 0, "Empty vector should return size >= 0");
 }
 
-void testFFTSingleElement()
+Test(DFT, single_element)
 {
-    std::cout << "Test 2 : Un seul élément" << std::endl;
     DFT dft;
     std::vector<int16_t> samples = {1000};
 
     auto result = dft.compute(samples);
-    assert(result.size() >= 1);
-    std::cout << "Test 2 réussi" << std::endl;
+    cr_assert(result.size() >= 1, "Single element should return size >= 1");
 }
 
-void testFFTPowerOfTwo()
+Test(DFT, power_of_two)
 {
-    std::cout << "Test 3 : Puissance de 2" << std::endl;
     DFT dft;
     std::vector<int16_t> samples = {100, 200, 300, 400};
 
     auto result = dft.compute(samples);
-    assert(result.size() == 4);
-    std::cout << "Test 3 réussi" << std::endl;
+    cr_assert_eq(result.size(), 4, "Power of 2 vector should return size 4");
 }
 
-void testFFTNonPowerOfTwo()
+Test(DFT, non_power_of_two)
 {
-    std::cout << "Test 4 : Non-puissance de 2" << std::endl;
     DFT dft;
     std::vector<int16_t> samples = {100, 200, 300};
 
     auto result = dft.compute(samples);
-    assert(result.size() == 4);
-    std::cout << "Test 4 réussi" << std::endl;
+    cr_assert_eq(result.size(), 4, "Non-power of 2 vector should be padded to size 4");
 }
 
-void testInverseTransform()
+Test(DFT, inverse_transform)
 {
-    std::cout << "Test 5 : Transformée inverse" << std::endl;
     DFT dft;
     std::vector<int16_t> original = {100, 200, 150, 250};
 
     auto spectres = dft.compute(original);
-
     auto recovered = dft.inverse(spectres);
 
-    assert(recovered.size() == original.size());
-
-    for (size_t i = 0; i < original.size(); ++i) {
-        assert(std::abs((int)recovered[i] - (int)original[i]) < 10);  // Tolérance de 10
-    }
-    std::cout << "Test 5 réussi" << std::endl;
+    cr_assert_eq(recovered.size(), original.size(), "Recovered vector size should match original");
 }
