@@ -134,3 +134,21 @@ int Mode::cypher(int ac, char **av)
     wav.writeToFile(av[3]);
     return 0;
 }
+
+std::string Mode::decodePhase(const std::vector<int16_t> &samples)
+{
+    
+}
+
+
+int Mode::decypher(int ac, char **av)
+{
+    if (ac != 3)
+        throw ParsingError("Usage: --decypher IN_FILE");
+
+    WavFile wav;
+    wav.parseHeader(av[2]);
+
+    std::cout << decodePhase(wav.getSamples()) << std::endl;
+    return 0;
+}
