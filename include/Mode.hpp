@@ -20,6 +20,7 @@ public:
 
     static int analyze(int ac, char **av);
     static int cypher(int ac, char **av);
+    static int decypher(int ac, char **av);
 
     const std::map<std::string, std::function<int(int, char **)>> MODES;
 
@@ -30,7 +31,6 @@ private:
     static std::vector<int16_t> encodePhase(const std::vector<int16_t> &samples,
         const std::vector<int> &bits);
     static std::string decodePhase(const std::vector<int16_t> &samples);
-    static int decypher(int ac, char **av);
 };
 
 #endif /* MODE_HPP */

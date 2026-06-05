@@ -21,6 +21,8 @@ Mode::Mode() : MODES({
     {"-a",        Mode::analyze},
     {"--cypher",  Mode::cypher},
     {"-c",        Mode::cypher},
+    {"--decypher", Mode::decypher},
+    {"-d",        Mode::decypher}
 }) {}
 
 std::vector<int> Mode::messageToBits(const std::string &message)
