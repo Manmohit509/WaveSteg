@@ -9,6 +9,7 @@
 #include "Errors.hpp"
 #include <fstream>
 #include <iostream>
+#include <cstring>
 
 void WavFile::parseHeader(const std::string &filePath)
 {
@@ -17,9 +18,17 @@ void WavFile::parseHeader(const std::string &filePath)
     if (!file.is_open())
         throw ParsingError("Cannot open input file " + filePath);
     file.read(reinterpret_cast<char*>(&header), sizeof(header));
+    if (file.gcount() != sizeof(header))
+        throw ParsingError("Invalid WAV file: header missing values");
+    if (std::memcmp(header.RIFF, "RIFF", 4) != 0 ||
+        std::memcmp(header.WAVE, "WAVE", 4) != 0 ||
+        std::memcmp(header.fmt, "fmt ", 4) != 0)
+        throw ParsingError("Invalid WAV file: bad header");
 
     samples.resize(header.Subchunk2Size / sizeof(int16_t));
     file.read(reinterpret_cast<char*>(samples.data()), header.Subchunk2Size);
+    if (file.gcount() != header.Subchunk2Size)
+        throw ParsingError("Invalid WAV file");
 
     file.close();
 }
