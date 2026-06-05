@@ -25,7 +25,7 @@ int main(int ac, char **av)
 {
     if (ac == 1 || (ac == 2 && std::string(av[1]) == "--help")) {
         std::cout << USAGE;
-        return 0;
+        return 84;
     }
 
     Mode mode;
