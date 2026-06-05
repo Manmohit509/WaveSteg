@@ -11,6 +11,9 @@ SRC     =   src/main.cpp	\
 			src/Mode.cpp 	\
 			src/WavFile.cpp	\
 
+TESTS_SRC	=	tests/test_dft.cpp		\
+				tests/test_wavfile.cpp	\
+
 OBJ     =       $(SRC:.cpp=.o)
 
 NAME    =       stone_analysis
@@ -31,7 +34,7 @@ fclean: clean
 re:     fclean all
 
 unit_tests: fclean
-	$(CXX) -o unit_tests $(SRC)
+	$(CXX) $(CPPFLAGS) -o unit_tests $(TESTS_SRC) $(SRC)
 
 tests_run: unit_tests
 	-./unit_tests
