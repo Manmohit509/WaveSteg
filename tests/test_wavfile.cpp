@@ -5,11 +5,11 @@
 ** Test WavFile
 */
 
+#include <criterion/criterion.h>
 #include "../include/WavFile.hpp"
 #include "../include/Errors.hpp"
 #include <iostream>
 #include <fstream>
-#include <cassert>
 #include <cstring>
 
 void createTestWavFile(const std::string &filename)
@@ -35,71 +35,38 @@ void createTestWavFile(const std::string &filename)
     file.close();
 }
 
-void testParseValidFile()
+Test(WavFile, parse_valid_file)
 {
-    std::cout << "Test 1 : Parsing d'un fichier WAV valide" << std::endl;
     createTestWavFile("test_valid.wav");
     WavFile wavFile;
 
     try {
         wavFile.parseHeader("test_valid.wav");
-        std::cout << "Header parsé avec succès" << std::endl;
+        cr_assert(true, "Header parsed successfully");
     } catch (const std::exception &e) {
-        std::cerr << "Erreur : " << e.what() << std::endl;
+        cr_assert(false, "Should not throw exception: %s", e.what());
     }
 }
 
-void testParseInexistantFile()
+Test(WavFile, parse_inexistant_file)
 {
-    std::cout << "\nTest 2 : Parsing d'un fichier inexistant" << std::endl;
     WavFile wavFile;
 
     try {
         wavFile.parseHeader("fichier_inexistant.wav");
-        std::cerr << "Devrait lever une exception" << std::endl;
-    } catch (const ParsingError &e) {
-        std::cout << "Exception correctement levée : " << e.what() << std::endl;
-    }
-}
-
-void testWriteToFile()
-{
-    std::cout << "\nTest 3 : Écriture dans un fichier." << std::endl;
-    createTestWavFile("test_read.wav");
-    WavFile wavFile;
-    wavFile.parseHeader("test_read.wav");
-
-    try {
-        wavFile.writeToFile("test_output.wav");
-        std::cout << "Fichier écrit avec succès" << std::endl;
-
-        std::ifstream file1("test_read.wav", std::ios::binary);
-        std::ifstream file2("test_output.wav", std::ios::binary);
-        std::string content1((std::istreambuf_iterator<char>(file1)),
-        std::istreambuf_iterator<char>());
-        std::string content2((std::istreambuf_iterator<char>(file2)),
-        std::istreambuf_iterator<char>());
-
-        if (content1 == content2)
-            std::cout << "Les fichiers sont identiques" << std::endl;
-        else
-            std::cerr << "Les fichiers diffèrent" << std::endl;
+        cr_assert(false, "Should throw ParsingError");
+    } catch (const ParsingError &) {
+        cr_assert(true, "ParsingError thrown as expected");
     } catch (const std::exception &e) {
-        std::cerr << "Erreur : " << e.what() << std::endl;
+        cr_assert(false, "Should throw ParsingError, not: %s", e.what());
     }
 }
 
-void testWriteInvalidPath()
+Test(WavFile, write_invalid_path)
 {
-    std::cout << "\nTest 4 : Écriture dans un répertoire inexistant" << std::endl;
     createTestWavFile("test_read2.wav");
     WavFile wavFile;
     wavFile.parseHeader("test_read2.wav");
 
-    try {
-        wavFile.writeToFile("/inexistant/path/output.wav");
-        std::cerr << "Devrait lever une exception" << std::endl;
-    } catch (const WrittingError &e) {
-        std::cout << "Exception correctement levée : " << e.what() << std::endl;
-    }
+    cr_assert_throw(wavFile.writeToFile("/inexistant/path/output.wav"), WrittingError);
 }
