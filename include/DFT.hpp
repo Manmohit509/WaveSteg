@@ -19,6 +19,10 @@ public:
 
     std::vector<std::complex<double>> compute(const std::vector<int16_t> &samples);
     std::vector<int16_t> inverse(const std::vector<std::complex<double>> &spectres);
+
+private:
+    static int nearPower2(int n);
+    static void fft(std::vector<std::complex<double>> &a, bool invert);
 };
 
 #endif /* DFT_HPP */
