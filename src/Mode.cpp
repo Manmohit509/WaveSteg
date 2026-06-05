@@ -63,7 +63,7 @@ std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
     // on ne modifie que le 1 ere phase
     std::vector<double> newPhase0 = phase[0];
     for (std::size_t i = 0; i < bits.size(); ++i) {
-        int w = i + 1;
+        int w = (N_SEG / 2 - 1) - (int)i;
         newPhase0[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
         newPhase0[N_SEG - w] = -newPhase0[w];
     }

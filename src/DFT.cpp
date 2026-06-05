@@ -8,6 +8,7 @@
 #include "DFT.hpp"
 #include <cmath>
 #include <math.h>
+#include <algorithm>
 
 std::vector<std::complex<double>> DFT::compute(const std::vector<int16_t> &samples)
 {
@@ -42,7 +43,8 @@ std::vector<int16_t> DFT::inverse(const std::vector<std::complex<double>> &spect
             tmp = {std::cos(angle), std::sin(angle)};
             sum += spectres[k] * tmp;
         }
-        samples[n] = sum.real() / N;
+        double v = std::round(sum.real() / N);
+        samples[n] = (int16_t)std::max((double)INT16_MIN, std::min((double)INT16_MAX, v));
     }
     return samples;
 }
