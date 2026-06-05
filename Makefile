@@ -11,7 +11,8 @@ SRC     =   src/main.cpp	\
 			src/Mode.cpp 	\
 			src/WavFile.cpp	\
 
-TESTS_SRC	=	tests/test_dft.cpp		\
+TESTS_SRC	=	tests/main_tests.cpp	\
+				tests/test_dft.cpp		\
 				tests/test_wavfile.cpp	\
 
 OBJ     =       $(SRC:.cpp=.o)
@@ -34,7 +35,7 @@ fclean: clean
 re:     fclean all
 
 unit_tests: fclean
-	$(CXX) $(CPPFLAGS) -o unit_tests $(TESTS_SRC) $(SRC)
+	$(CXX) $(CPPFLAGS) -o unit_tests $(TESTS_SRC) src/DFT.cpp src/Mode.cpp src/WavFile.cpp
 
 tests_run: unit_tests
 	-./unit_tests

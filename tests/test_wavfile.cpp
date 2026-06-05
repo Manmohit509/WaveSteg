@@ -103,16 +103,3 @@ void testWriteInvalidPath()
         std::cout << "Exception correctement levée : " << e.what() << std::endl;
     }
 }
-
-int main()
-{
-    std::cout << "=== Tests WavFile ===" << std::endl;
-
-    testParseValidFile();
-    testParseInexistantFile();
-    testWriteToFile();
-    testWriteInvalidPath();
-
-    std::cout << "\n=== Tests terminés ===" << std::endl;
-    return 0;
-}
