@@ -23,6 +23,18 @@ Mode::Mode() : MODES({
     {"-c",        Mode::cypher},
 }) {}
 
+std::vector<int> Mode::messageToBits(const std::string &message)
+{
+    std::vector<int> bits;
+
+    for (unsigned char c : message + '\0') {
+        c = std::toupper(c);
+        for (int b = 7; b >= 0; --b)
+            bits.push_back((c >> b) & 1);
+    }
+    return bits;
+}
+
 // on encode ici le segment 0 et ensuite on prend un delta de la diff du seg  et on l ajoute a tout les segment afin de pas avoir de coupure de bip
 std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
     const std::vector<int> &bits)
@@ -32,7 +44,7 @@ std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
 
     if (K == 0)
         throw ParsingError("Audio file too small to hide a message");
-    if ((int)bits.size() > N_SEG / 2 - 1)
+    if ((int)bits.size() >= N_SEG / 2)
         throw ParsingError("Message too long for this audio file");
 
     std::vector<std::vector<double>> mag(K, std::vector<double>(N_SEG));
