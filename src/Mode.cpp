@@ -135,9 +135,36 @@ int Mode::cypher(int ac, char **av)
     return 0;
 }
 
+// on decode ici le premier segment pour extraire le message encode dans sa phase
 std::string Mode::decodePhase(const std::vector<int16_t> &samples)
 {
-    
+    DFT dft;
+
+    if ((int)samples.size() < N_SEG)
+        throw ParsingError("Audio file too small to contain a message");
+
+    // on extrait le premier segment et on calcule sa DFT pour récuperer la phase
+    std::vector<int16_t> seg(samples.begin(), samples.begin() + N_SEG);
+    std::vector<std::complex<double>> spec = dft.compute(seg);
+
+    // on parcourt la phase et on extrait les bits du message
+    std::string message;
+    int byte = 0;
+    int count = 0;
+    for (int w = N_SEG / 2 - 1; w >= 1; --w) {
+        // on extrait chaque bit en vérifiant le signe de la phase
+        int bit = std::arg(spec[w]) > 0.0 ? 0 : 1;
+        byte = (byte << 1) | bit;
+        // quand on a accumulé 8 bits, on reconstruit un caractère
+        if (++count == 8) {
+            if (byte == 0)
+                return message;
+            message.push_back((char)byte);
+            byte = 0;
+            count = 0;
+        }
+    }
+    return message;
 }
 
 
