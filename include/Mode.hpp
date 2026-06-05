@@ -29,6 +29,8 @@ private:
     static std::vector<int> messageToBits(const std::string &message);
     static std::vector<int16_t> encodePhase(const std::vector<int16_t> &samples,
         const std::vector<int> &bits);
+    static std::string decodePhase(const std::vector<int16_t> &samples);
+    static int decypher(int ac, char **av);
 };
 
 #endif /* MODE_HPP */
