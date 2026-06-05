@@ -37,6 +37,7 @@ std::vector<int> Mode::messageToBits(const std::string &message)
     return bits;
 }
 
+// on encode ici le segment 0 et ensuite on prend un delta de la diff du seg  et on l ajoute a tout les segment afin de pas avoir de coupure de bip
 std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
     const std::vector<int> &bits)
 {
@@ -48,36 +49,41 @@ std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
     if ((int)bits.size() >= N_SEG / 2)
         throw ParsingError("Message too long for this audio file");
 
-    // on calcule la magnitude et la phase du 1er segment
-    std::vector<int16_t> seg0(samples.begin(), samples.begin() + N_SEG);
-    std::vector<std::complex<double>> spec = dft.compute(seg0);
-    std::vector<double> mag(N_SEG);
-    std::vector<double> phase(N_SEG);
-    for (int w = 0; w < N_SEG; ++w) {
-        mag[w] = std::abs(spec[w]);
-        phase[w] = std::arg(spec[w]);
-    }
-
-    //on modifie la phase su segemnt 1.
-    for (std::size_t i = 0; i < bits.size(); ++i) {
-        int w = (N_SEG / 2 - 1) - (int)i;
-        phase[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
-        phase[N_SEG - w] = -phase[w];
-        if (mag[w] < MIN_MAG) {
-            mag[w] = MIN_MAG;
-            mag[N_SEG - w] = mag[w];
+    std::vector<std::vector<double>> mag(K, std::vector<double>(N_SEG));
+    std::vector<std::vector<double>> phase(K, std::vector<double>(N_SEG));
+    // on recupere nos magnitude et phase en different segment de taille N_SEG
+    for (int k = 0; k < K; ++k) {
+        std::vector<int16_t> seg(samples.begin() + k * N_SEG,
+            samples.begin() + (k + 1) * N_SEG);
+        std::vector<std::complex<double>> spec = dft.compute(seg);
+        for (int w = 0; w < N_SEG; ++w) {
+            mag[k][w] = std::abs(spec[w]);
+            phase[k][w] = std::arg(spec[w]);
         }
     }
-
-    // on refait l idft du seul 1er segment, Le reste est recopie tel quel
-    std::vector<std::complex<double>> newSpec(N_SEG);
+    // on a la magnitude et la phase des segment.
+    // on ne modifie que le 1 ere phase
+    std::vector<double> newPhase0 = phase[0];
+    for (std::size_t i = 0; i < bits.size(); ++i) {
+        int w = (N_SEG / 2 - 1) - (int)i;
+        newPhase0[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
+        newPhase0[N_SEG - w] = -newPhase0[w];
+    }
+    // on trouve ici le delta
+    std::vector<double> delta(N_SEG, 0.0);
     for (int w = 0; w < N_SEG; ++w)
-        newSpec[w] = std::polar(mag[w], phase[w]);
-    std::vector<int16_t> seg = dft.inverse(newSpec);
+        delta[w] = newPhase0[w] - phase[0][w];
 
+    // on aplique ce delta sut tout les  les bloque et on refait idf pour avoir la sample
     std::vector<int16_t> out(samples);
-    for (int w = 0; w < N_SEG; ++w)
-        out[w] = seg[w];
+    for (int k = 0; k < K; ++k) {
+        std::vector<std::complex<double>> spec(N_SEG);
+        for (int w = 0; w < N_SEG; ++w)
+            spec[w] = std::polar(mag[k][w], phase[k][w] + delta[w]);
+        std::vector<int16_t> seg = dft.inverse(spec);
+        for (int w = 0; w < N_SEG; ++w)
+            out[k * N_SEG + w] = seg[w];
+    }
     return out;
 }
 
