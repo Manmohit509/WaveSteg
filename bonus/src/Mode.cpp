@@ -63,6 +63,10 @@ std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
         int w = (N_SEG / 2 - 1) - (int)i;
         phase[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
         phase[N_SEG - w] = -phase[w];
+        if (mag[w] < MIN_MAG) {
+            mag[w] = MIN_MAG;
+            mag[N_SEG - w] = mag[w];
+        }
     }
 
     // on refait l idft du seul 1er segment, Le reste est recopie tel quel

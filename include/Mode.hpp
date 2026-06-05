@@ -26,6 +26,7 @@ public:
 
 private:
     static constexpr int N_SEG = 1024;
+    static constexpr double MIN_MAG = 100.0;
 
     static std::vector<int> messageToBits(const std::string &message);
     static std::vector<int16_t> encodePhase(const std::vector<int16_t> &samples,
