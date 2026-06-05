@@ -58,6 +58,7 @@ std::vector<int16_t> Mode::encodePhase(const std::vector<int16_t> &samples,
         phase[w] = std::arg(spec[w]);
     }
 
+    //on modifie la phase su segemnt 1.
     for (std::size_t i = 0; i < bits.size(); ++i) {
         int w = (N_SEG / 2 - 1) - (int)i;
         phase[w] = bits[i] == 0 ? M_PI / 2.0 : -M_PI / 2.0;
